@@ -64,6 +64,7 @@ button{border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:1
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const introMarkup="\n   <div class=\"logo\">⌁</div>\n   <h1>Advanced device integrity scan</h1>\n   <p>Run a highly sophisticated check to determine whether this device is operating within acceptable levels of normality.</p>\n   <div class=\"notice\"> <strong>Before you continue:</strong> This scan may detect unusual levels of chaos, questionable taste, or suspiciously good meme activity. No files are accessed or changed.</div>\n   <button id=\"start\">Start deep scan ↗</button>\n   <button class=\"secondary\" id=\"skip\">Maybe later</button>\n  ";
 const lines=[
  ["Connecting to the totally real mainframe…","Checking keyboard confidence levels…"],
  ["Inspecting suspiciously many open tabs…","Measuring meme-to-work ratio…"],
@@ -72,7 +73,8 @@ const lines=[
  ["Consulting the council of tiny computers…","Almost done. Please remain dramatically calm."]
 ];
 let timer;
-function reset(){clearInterval(timer);$("intro").style.display="block";$("progress").style.display="none";$("result").style.display="none";$("bar").style.width="0%";$("pct").textContent="0%";$("log").innerHTML=""}
+let finishTimer;
+function reset(){clearInterval(timer);clearTimeout(finishTimer);stopCamera();$("intro").innerHTML=introMarkup;$("intro").style.display="block";$("progress").style.display="none";$("result").style.display="none";$("photoArea").style.display="none";$("cameraNote").textContent="";$("bar").style.width="0%";$("pct").textContent="0%";$("phase").textContent="Preparing scan";$("log").innerHTML=""}
 $("start").addEventListener("click",()=>{
  $("intro").style.display="none";$("progress").style.display="block";
  let n=0;const all=lines.flat();$("status").textContent="Please do not panic. This is mostly decorative.";
@@ -81,12 +83,11 @@ $("start").addEventListener("click",()=>{
   $("phase").textContent=n<25?"Initial checks":n<50?"Behavioral analysis":n<75?"Running advanced nonsense":"Finalizing report";
   const idx=Math.min(all.length-1,Math.floor(n/100*all.length));
   if(n%10<6){const d=document.createElement("div");d.textContent=all[idx];$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
-  if(n>=100){clearInterval(timer);setTimeout(()=>{$("progress").style.display="none";$("result").style.display="block"},500)}
+  if(n>=100){clearInterval(timer);finishTimer=setTimeout(()=>{$("progress").style.display="none";$("result").style.display="block"},500)}
  },170);
 });
 $("skip").addEventListener("click",()=>{ $("intro").innerHTML='<div class="logo">✓</div><h1>Wise choice.</h1><p>But now you will never know whether your device passed the extremely important vibe check.</p><button id="try">Okay, scan it</button>'; $("try").addEventListener("click",reset);});
 $("again").addEventListener("click",reset);
-$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("I found a very serious device scan. You should try it 😭");$("share").textContent="Copied!"}catch(e){$("share").textContent="Send them this page 😭"}});
 
 let cameraStream=null;
 function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;} $("cameraVideo").srcObject=null;$("cameraArea").style.display="none";}
