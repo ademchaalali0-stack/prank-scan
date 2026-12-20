@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Totally Legitimate Security Scan</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--muted:#9aabc4;--cyan:#62e6dc;--green:#9af5b1;--red:#ff6b83}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1b3652 0,#0b1424 42%,#070b14 100%);color:#edf6ff;font:16px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
+.wrap{width:min(760px,100%)}.top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:18px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:8px}
+.card{background:linear-gradient(145deg,rgba(20,34,55,.97),rgba(12,20,35,.97));border:1px solid #2b405d;border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 30px 90px #0008}
+.logo{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#173449;color:var(--cyan);font-size:27px;margin-bottom:24px;border:1px solid #2b6470}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 12px;letter-spacing:-.04em}p{color:var(--muted);margin:0 0 25px}
+.notice{border:1px solid #29445b;background:#0a1525;border-radius:14px;padding:15px 17px;margin:22px 0;color:#b8c9dd;font-size:14px}
+button{border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:15px;cursor:pointer;background:var(--cyan);color:#07141c;box-shadow:0 8px 24px #62e6dc25;transition:.2s}button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.secondary{background:#20344c;color:#dcecff;box-shadow:none;margin-left:8px}
+.progressbox{display:none;margin-top:26px}.progresshead{display:flex;justify-content:space-between;color:#c5d7e9;font-size:13px;margin-bottom:9px}.track{height:9px;background:#07111e;border-radius:99px;overflow:hidden;border:1px solid #263b53}.bar{height:100%;width:0;background:linear-gradient(90deg,#3fbab9,#9af5b1);border-radius:99px;transition:width .25s}
+.log{height:150px;overflow:hidden;margin-top:18px;background:#07111d;border:1px solid #20354d;border-radius:12px;padding:13px 15px;font:12px/1.9 ui-monospace,monospace;color:#8fa9bd}.log div:before{content:"› ";color:var(--cyan)}
+.result{display:none;text-align:center;padding-top:10px}.stamp{display:inline-block;color:#071b18;background:var(--green);font-size:12px;font-weight:900;letter-spacing:.14em;padding:7px 12px;border-radius:6px;transform:rotate(-2deg);margin-bottom:18px}.result h2{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.05em}.result p{max-width:480px;margin:0 auto 24px}.emoji{font-size:64px;margin:8px 0 12px}.fine{font-size:11px;color:#6f829b;text-align:center;margin-top:18px}
+@media(max-width:520px){.secondary{margin:10px 0 0;width:100%}button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="top"><span><i class="dot"></i>SecureCheck™</span><span>Build 4.2.0 · Official-ish</span></div>
+ <section class="card">
+  <div id="intro">
+   <div class="logo">⌁</div>
+   <h1>Advanced device integrity scan</h1>
+   <p>Run a highly sophisticated check to determine whether this device is operating within acceptable levels of normality.</p>
+   <div class="notice"> <strong>Before you continue:</strong> This scan may detect unusual levels of chaos, questionable taste, or suspiciously good meme activity. No files are accessed or changed.</div>
+   <button id="start">Start deep scan ↗</button>
+   <button class="secondary" id="skip">Maybe later</button>
+  </div>
+  <div class="progressbox" id="progress">
+   <h1>Analyzing your device…</h1>
+   <p id="status">Initializing unnecessarily advanced diagnostics.</p>
+   <div class="progresshead"><span id="phase">Preparing scan</span><strong id="pct">0%</strong></div>
+   <div class="track"><div class="bar" id="bar"></div></div>
+   <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div class="result" id="result">
+   <div class="stamp">SCAN COMPLETE</div>
+   <div class="emoji">🤡</div>
+   <h2>YOU HAVE BEEN<br>PRANKED.</h2>
+   <p>Our highly trained team of absolutely nobody has concluded that your device is fine… but your curiosity is dangerously powerful.</p>
+   <button id="again">Prank me again</button>
+   <button class="secondary" id="share">Copy prank link text</button>
+  </div>
+ </section>
+ <div class="fine">A harmless joke page · No downloads, permissions, tracking, or real system scan.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const lines=[
+ ["Connecting to the totally real mainframe…","Checking keyboard confidence levels…"],
+ ["Inspecting suspiciously many open tabs…","Measuring meme-to-work ratio…"],
+ ["Scanning for hidden snack reserves…","Evaluating your last search history (just kidding)…"],
+ ["Detecting overconfidence…","Calibrating prank resistance…"],
+ ["Consulting the council of tiny computers…","Almost done. Please remain dramatically calm."]
+];
+let timer;
+function reset(){clearInterval(timer);$("intro").style.display="block";$("progress").style.display="none";$("result").style.display="none";$("bar").style.width="0%";$("pct").textContent="0%";$("log").innerHTML=""}
+$("start").addEventListener("click",()=>{
+ $("intro").style.display="none";$("progress").style.display="block";
+ let n=0;const all=lines.flat();$("status").textContent="Please do not panic. This is mostly decorative.";
+ timer=setInterval(()=>{
+  n=Math.min(100,n+2+Math.floor(Math.random()*5));$("bar").style.width=n+"%";$("pct").textContent=n+"%";
+  $("phase").textContent=n<25?"Initial checks":n<50?"Behavioral analysis":n<75?"Running advanced nonsense":"Finalizing report";
+  const idx=Math.min(all.length-1,Math.floor(n/100*all.length));
+  if(n%10<6){const d=document.createElement("div");d.textContent=all[idx];$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight}
+  if(n>=100){clearInterval(timer);setTimeout(()=>{$("progress").style.display="none";$("result").style.display="block"},500)}
+ },170);
+});
+$("skip").addEventListener("click",()=>{ $("intro").innerHTML='<div class="logo">✓</div><h1>Wise choice.</h1><p>But now you will never know whether your device passed the extremely important vibe check.</p><button id="try">Okay, scan it</button>'; $("try").addEventListener("click",reset);});
+$("again").addEventListener("click",reset);
+$("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("I found a very serious device scan. You should try it 😭");$("share").textContent="Copied!"}catch(e){$("share").textContent="Send them this page 😭"}});
+</script>
+</body>
+</html>
