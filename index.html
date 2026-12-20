@@ -43,9 +43,21 @@ button{border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:1
    <div class="stamp">SCAN COMPLETE</div>
    <div class="emoji">🤡</div>
    <h2>yaatk asba</h2>
-   <p>Our highly trained team of absolutely nobody has concluded that your device is fine… but your curiosity is dangerously powerful.</p>
-   <button id="again">Prank me again</button>
-   <button class="secondary" id="share">Copy prank link text</button>
+   <p>Plot twist: the scan found one final thing to check. Want to take a selfie? Your camera will only start if you allow it, and nothing is sent without your action.</p>
+   <button id="cameraStart">Open camera 📸</button>
+   <button class="secondary" id="again">Prank me again</button>
+   <div id="cameraArea" style="display:none;margin-top:22px">
+    <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;background:#050a12"></video>
+    <div style="margin-top:12px"><button id="takePhoto">Take selfie</button><button class="secondary" id="closeCamera">Close camera</button></div>
+   </div>
+   <div id="photoArea" style="display:none;margin-top:22px">
+    <canvas id="photoCanvas" style="display:none"></canvas>
+    <img id="photoPreview" alt="Your selfie preview" style="width:100%;max-height:360px;object-fit:contain;border-radius:14px;background:#050a12">
+    <p style="margin:12px 0">Only share if you're happy with this photo.</p>
+    <button id="sendPhoto">Share to WhatsApp</button>
+    <button class="secondary" id="retakePhoto">Retake</button>
+   </div>
+   <p id="cameraNote" style="font-size:13px;margin-top:14px"></p>
   </div>
  </section>
  <div class="fine">A harmless joke page · No downloads, permissions, tracking, or real system scan.</div>
@@ -75,6 +87,40 @@ $("start").addEventListener("click",()=>{
 $("skip").addEventListener("click",()=>{ $("intro").innerHTML='<div class="logo">✓</div><h1>Wise choice.</h1><p>But now you will never know whether your device passed the extremely important vibe check.</p><button id="try">Okay, scan it</button>'; $("try").addEventListener("click",reset);});
 $("again").addEventListener("click",reset);
 $("share").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("I found a very serious device scan. You should try it 😭");$("share").textContent="Copied!"}catch(e){$("share").textContent="Send them this page 😭"}});
-</script>
+
+let cameraStream=null;
+function stopCamera(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;} $("cameraVideo").srcObject=null;$("cameraArea").style.display="none";}
+$("cameraStart").addEventListener("click",async()=>{
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error("Camera access needs HTTPS and a supported browser.");
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  $("cameraVideo").srcObject=cameraStream;$("cameraArea").style.display="block";$("photoArea").style.display="none";$("cameraNote").textContent="Camera is on. Tap Take selfie when you're ready.";
+ }catch(e){$("cameraNote").textContent="Camera wasn't opened: "+e.message;}
+});
+$("takePhoto").addEventListener("click",()=>{
+ const v=$("cameraVideo"),c=$("photoCanvas");if(!v.videoWidth)return;
+ c.width=v.videoWidth;c.height=v.videoHeight;const ctx=c.getContext("2d");ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(v,0,0,c.width,c.height);
+ $("photoPreview").src=c.toDataURL("image/jpeg",.9);stopCamera();$("photoArea").style.display="block";$("cameraNote").textContent="Selfie captured on this device. It has not been sent.";
+});
+$("closeCamera").addEventListener("click",()=>{stopCamera();$("cameraNote").textContent="Camera closed. No photo was shared.";});
+$("retakePhoto").addEventListener("click",()=>{$("photoArea").style.display="none";$("cameraStart").click();});
+$("sendPhoto").addEventListener("click",async()=>{
+ const c=$("photoCanvas");
+ try{
+  const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.9));
+  if(!blob)throw new Error("Could not prepare the photo.");
+  const file=new File([blob],"selfie.jpg",{type:"image/jpeg"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"My prank scan selfie",text:"The scan got me 😂"});
+   $("cameraNote").textContent="Share sheet opened. Choose WhatsApp and send the photo yourself.";
+  }else{
+   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="selfie.jpg";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   window.open("https://wa.me/21620095508?text="+encodeURIComponent("The scan got me 😂 — I'm attaching my selfie."),"_blank","noopener");
+   $("cameraNote").textContent="Your selfie was downloaded. Attach selfie.jpg in the WhatsApp chat and tap Send.";
+  }
+ }catch(e){if(e.name!=="AbortError")$("cameraNote").textContent="Sharing wasn't completed. No photo was sent automatically.";}
+});
+window.addEventListener("pagehide",stopCamera);
+\n</script>
 </body>
 </html>
